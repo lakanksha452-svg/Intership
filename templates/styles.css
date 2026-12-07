@@ -1,0 +1,806 @@
+
+/* ==========================================
+   PROFESSIONAL TRAINING TOC
+   VERSION 2
+   ========================================== */
+
+
+/* 1. PDF PAGE CONFIGURATION */
+
+@page {
+    size: A4;
+    margin: 18mm 16mm 20mm 16mm;
+
+    @top-right {
+        content: "Training Syllabus & Table of Contents";
+        font-family: Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+    }
+
+    @bottom-left {
+        content: "Generated on {{ generated_at }}";
+        font-family: Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+    }
+
+    @bottom-right {
+        content: "Page " counter(page)
+                 " of " counter(pages);
+        font-family: Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+    }
+}
+
+@page :first {
+    @top-right {
+        content: normal;
+    }
+}
+
+
+/* 2. GLOBAL STYLING */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+
+    font-family: Arial, "DejaVu Sans", sans-serif;
+
+    color: #1e293b;
+    background: #edf2f7;
+
+    line-height: 1.55;
+    font-size: 10.5pt;
+}
+
+
+/* 3. MAIN DOCUMENT CONTAINER */
+
+.document-shell {
+    max-width: 920px;
+    margin: 28px auto;
+    padding: 36px 40px;
+
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    box-shadow: 0 8px 24px
+                rgba(15, 23, 42, 0.06);
+}
+
+
+/* 4. NAVIGATION BAR */
+
+.screen-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 16px;
+
+    padding: 12px 0;
+    margin-bottom: 14px;
+
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.screen-tools a {
+    color: #142b49;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.screen-tools a:hover {
+    color: #0d9488;
+}
+
+.screen-tools button {
+    margin-left: auto;
+    padding: 10px 16px;
+
+    background: #142b49;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 5px;
+
+    cursor: pointer;
+}
+
+.screen-tools button:hover {
+    background: #0d9488;
+}
+
+
+/* 5. PROFESSIONAL COVER PAGE */
+
+.hero {
+    background: #142b49;
+
+    border: none;
+    border-top: 6px solid #0d9488;
+    border-radius: 8px;
+
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.hero.cover-v2 {
+    padding: 48px 36px;
+
+    border-radius: 0;
+    border-top: 12px solid #0d9488;
+
+    margin-bottom: 30px;
+}
+
+.cover-kicker {
+    color: #a7f3d0;
+
+    font-size: 9pt;
+    font-weight: 600;
+    letter-spacing: 2px;
+
+    margin-bottom: 38px;
+}
+
+.hero-badge {
+    display: inline-block;
+
+    font-size: 8.5pt;
+    font-weight: 700;
+
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+
+    color: #a7f3d0;
+    background: transparent;
+
+    border: none;
+
+    padding: 3px 10px 3px 0;
+    margin-bottom: 8px;
+}
+
+.hero h1 {
+    color: #ffffff;
+
+    font-size: 25pt;
+    line-height: 1.2;
+
+    margin: 0 0 6px;
+}
+
+.hero.cover-v2 h1 {
+    font-size: 36pt;
+    line-height: 1.12;
+
+    margin: 18px 0;
+}
+
+.hero .subtitle {
+    margin: 0;
+
+    font-size: 11.5pt;
+    color: #dbeafe;
+}
+
+.cover-rule {
+    width: 70px;
+    height: 5px;
+
+    background: #2dd4bf;
+
+    margin: 30px 0;
+}
+
+.cover-detail {
+    color: #e2e8f0;
+    font-size: 12pt;
+}
+
+
+/* 6. TRAINING STATISTICS */
+
+.cover-stats {
+    display: table;
+
+    width: 100%;
+
+    margin-top: 42px;
+    padding-top: 20px;
+
+    border-top: 1px solid #64748b;
+}
+
+.cover-stats div {
+    display: table-cell;
+
+    width: 33%;
+
+    color: #dbeafe;
+    font-size: 10pt;
+
+    padding-right: 8px;
+}
+
+.cover-stats strong {
+    display: block;
+
+    color: #ffffff;
+    font-size: 23pt;
+
+    margin-bottom: 6px;
+}
+
+.stats-bar {
+    background: #142b49;
+    color: #f8fafc;
+
+    border-radius: 8px;
+
+    padding: 10px 16px;
+    margin-bottom: 20px;
+
+    font-size: 9.5pt;
+}
+
+.stats-bar span {
+    display: inline-block;
+    margin-right: 20px;
+}
+
+.stats-bar strong {
+    color: #93c5fd;
+}
+
+
+/* 7. COURSE METADATA CARDS */
+
+.meta-grid {
+    display: table;
+
+    width: 100%;
+
+    border-collapse: separate;
+    border-spacing: 8px;
+
+    margin: 0 -8px 22px -8px;
+}
+
+.meta-row {
+    display: table-row;
+}
+
+.meta-card {
+    display: table-cell;
+
+    width: 50%;
+    vertical-align: top;
+
+    background: #f1f5f9;
+
+    border: none;
+    border-left: 3px solid #0d9488;
+    border-radius: 8px;
+
+    padding: 10px 13px;
+}
+
+.meta-label {
+    display: block;
+
+    font-size: 7.5pt;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+
+    color: #64748b;
+
+    margin-bottom: 3px;
+}
+
+.meta-value {
+    font-size: 9.8pt;
+    font-weight: 600;
+
+    color: #0f172a;
+}
+
+
+/* 8. SECTION HEADINGS */
+
+.section {
+    margin-bottom: 22px;
+}
+
+.section-title {
+    font-size: 13pt;
+    font-weight: 700;
+
+    color: #142b49;
+
+    border-bottom: 2px solid #0d9488;
+
+    padding-bottom: 5px;
+    margin: 0 0 12px;
+
+    break-after: avoid;
+}
+
+
+/* 9. EXECUTIVE SUMMARY */
+
+.summary-box {
+    background: #f8fafc;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+
+    padding: 14px 16px;
+}
+
+
+/* 10. LEARNING OBJECTIVES */
+
+.objectives-list {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.objectives-list li {
+    margin-bottom: 5px;
+}
+
+.objectives-list li::marker {
+    color: #0d9488;
+}
+
+
+/* 11. CLICKABLE TABLE OF CONTENTS */
+
+.contents {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+
+    padding: 12px 16px;
+    margin-bottom: 22px;
+}
+
+.contents h2 {
+    font-size: 13pt;
+    color: #142b49;
+
+    margin: 0 0 8px;
+}
+
+.contents ol {
+    list-style: none;
+
+    padding: 0;
+    margin: 0;
+}
+
+.contents li {
+    border-top: 1px solid #e2e8f0;
+
+    padding: 6px 0;
+}
+
+.contents a {
+    color: #174c76;
+
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.contents a:hover {
+    color: #0d9488;
+}
+
+.contents span {
+    display: block;
+
+    color: #475569;
+    font-size: 9pt;
+}
+
+
+/* 12. LEARNING ROADMAP */
+
+.roadmap-day {
+    margin: 16px 0;
+    padding: 16px;
+
+    background: #f1f5f9;
+
+    border-left: 5px solid #0d9488;
+}
+
+.roadmap-day h3 {
+    margin: 0 0 12px;
+
+    color: #142b49;
+}
+
+.roadmap-step {
+    display: table;
+
+    width: 100%;
+
+    padding: 9px 0;
+
+    border-top: 1px solid #cbd5e1;
+
+    break-inside: avoid;
+}
+
+.roadmap-code {
+    display: table-cell;
+
+    width: 85px;
+
+    color: #0f766e;
+    font-weight: bold;
+}
+
+.roadmap-step small {
+    display: block;
+
+    color: #475569;
+}
+
+
+/* 13. DAY-WISE TRAINING HEADER */
+
+.day-block {
+    margin-bottom: 24px;
+}
+
+.day-header {
+    display: block;
+
+    background: #142b49;
+    color: #ffffff;
+
+    padding: 10px 15px;
+
+    border-radius: 8px 8px 0 0;
+
+    break-after: avoid;
+}
+
+.day-header h3 {
+    margin: 0;
+    font-size: 12pt;
+}
+
+.day-meta {
+    display: block;
+
+    margin-top: 4px;
+
+    font-size: 9pt;
+    color: #dbeafe;
+}
+
+
+/* 14. PROFESSIONAL SCHEDULE TABLE */
+
+.schedule-table {
+    width: 100%;
+
+    border-collapse: collapse;
+    table-layout: fixed;
+
+    overflow-wrap: anywhere;
+
+    margin-bottom: 14px;
+
+    font-size: 9.2pt;
+
+    border: 1px solid #cbd5e1;
+}
+
+.schedule-table th {
+    background: #eff6ff;
+    color: #1e3a8a;
+
+    text-align: left;
+
+    padding: 7px 10px;
+
+    border-bottom: 1px solid #cbd5e1;
+
+    font-size: 8.5pt;
+    text-transform: uppercase;
+
+    letter-spacing: 0.04em;
+}
+
+.schedule-table td {
+    padding: 7px 10px;
+
+    border-bottom: 1px solid #e2e8f0;
+
+    vertical-align: top;
+}
+
+.schedule-table tbody tr:nth-child(even) td {
+    background: #f1f5f9;
+}
+
+.schedule-table tr {
+    break-inside: avoid;
+}
+
+
+/* 15. LUNCH AND BREAK ROWS */
+
+.schedule-table tr.break-row td {
+    background: #e0f2f1;
+
+    color: #334155;
+    font-style: italic;
+}
+
+
+/* 16. PROFESSIONAL MODULE CARDS */
+
+.module-card {
+    background: #ffffff;
+
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #0d9488;
+    border-radius: 8px;
+
+    padding: 18px;
+
+    margin-top: 18px;
+    margin-bottom: 12px;
+
+    break-inside: auto;
+    page-break-inside: auto;
+}
+
+.module-top {
+    display: block;
+
+    margin-bottom: 6px;
+
+    break-after: avoid;
+}
+
+.module-title {
+    margin: 0;
+
+    font-size: 14pt;
+    font-weight: 700;
+
+    color: #0f172a;
+}
+
+.module-code {
+    color: #1d4ed8;
+
+    margin-right: 6px;
+}
+
+
+/* 17. MODULE BADGES */
+
+.module-badges {
+    margin-top: 5px;
+
+    white-space: normal;
+    font-size: 8.3pt;
+}
+
+.badge {
+    display: inline-block;
+
+    padding: 2px 8px;
+
+    border-radius: 999px;
+
+    font-weight: 600;
+
+    margin-right: 5px;
+}
+
+.badge-format {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.badge-time {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+
+/* 18. MODULE DESCRIPTION */
+
+.module-summary {
+    margin: 0 0 9px;
+
+    color: #475569;
+
+    font-size: 9.6pt;
+}
+
+
+/* 19. TOPICS AND SUBTOPICS */
+
+.topics-list {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.topics-list > li {
+    margin-bottom: 6px;
+
+    font-weight: 600;
+    color: #1e293b;
+
+    break-inside: avoid;
+}
+
+.topics-list > li::marker {
+    color: #0d9488;
+}
+
+.subtopics-list {
+    margin: 3px 0 0;
+
+    padding-left: 18px;
+
+    font-weight: 400;
+    font-size: 9.3pt;
+
+    color: #475569;
+}
+
+.subtopics-list li {
+    margin-bottom: 2px;
+}
+
+
+/* 20. FOOTER */
+
+.footer-note {
+    margin-top: 24px;
+    padding-top: 12px;
+
+    border-top: 1px solid #e2e8f0;
+
+    font-size: 8.5pt;
+    color: #64748b;
+
+    text-align: center;
+}
+
+
+/* 21. MOBILE RESPONSIVE DESIGN */
+
+@media screen and (max-width: 650px) {
+
+    .document-shell {
+        margin: 0;
+        padding: 16px;
+    }
+
+    .hero.cover-v2 {
+        padding: 28px 20px;
+    }
+
+    .hero.cover-v2 h1 {
+        font-size: 25pt;
+    }
+
+    .cover-stats strong {
+        font-size: 16pt;
+    }
+
+    .meta-grid,
+    .meta-row,
+    .meta-card {
+        display: block;
+
+        width: 100%;
+
+        margin: 0 0 8px;
+    }
+
+    .schedule-table {
+        font-size: 8pt;
+    }
+
+    .schedule-table td,
+    .schedule-table th {
+        padding: 4px;
+    }
+
+    .screen-tools {
+        gap: 10px;
+    }
+
+    .screen-tools button {
+        margin-left: 0;
+    }
+
+}
+
+
+/* 22. PRINT AND PDF STYLING */
+
+@media print {
+
+    body {
+        background: #ffffff;
+
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .document-shell {
+        max-width: none;
+
+        margin: 0;
+        padding: 0;
+
+        border: none;
+        border-radius: 0;
+
+        box-shadow: none;
+    }
+
+    .screen-tools {
+        display: none;
+    }
+
+    .hero {
+        padding: 18px;
+    }
+
+    .hero h1 {
+        font-size: 22pt;
+    }
+
+    .hero.cover-v2 {
+        break-after: page;
+
+        min-height: 200mm;
+
+        box-sizing: border-box;
+
+        padding: 35mm 15mm;
+    }
+
+    .roadmap {
+        break-before: page;
+    }
+
+    .day-block {
+        break-before: page;
+    }
+
+    .schedule-table thead {
+        display: table-header-group;
+    }
+
+}

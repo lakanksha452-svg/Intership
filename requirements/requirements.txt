@@ -1,0 +1,11 @@
+Title: ISO/IEC 27001:2022 Lead Implementer Workshop
+Duration: 3 Days (6 hours/day)
+Date: 2026-12-15 to 2026-12-17
+For Whom: IT Security Managers, Compliance Leads
+Standard: ISO/IEC 27001:2022
+Level: Intermediate
+Delivery Mode: Instructor-Led Live Workshop
+Prerequisites: Basic IT governance familiarity
+Other Details:
+- Focus on Clauses 4-10 and Annex A controls
+- Include a Day 3 tabletop exercise

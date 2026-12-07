@@ -1,0 +1,55 @@
+
+name: Automated AI Training TOC Generator
+
+on:
+  push:
+    branches:
+      - toc-automation
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  generate-toc:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 20
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-python.txt
+
+      - name: Generate HTML and PDF
+        run: |
+          python -m src.main --mock --output-name professional-toc --pdf-engine reportlab
+
+      - name: Verify generated files
+        run: |
+          ls -lh output/
+          test -s output/professional-toc.html
+          test -s output/professional-toc.pdf
+
+      - name: Upload generated documents
+        uses: actions/upload-artifact@v4
+        with:
+          name: professional-training-toc
+          path: |
+            output/professional-toc.html
+            output/professional-toc.pdf
+          retention-days: 30
+          if-no-files-found: error
