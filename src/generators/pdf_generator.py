@@ -1,5 +1,5 @@
 
-"""Generate professional PDF output using WeasyPrint or ReportLab."""
+"""Generate professional module-wise PDF documents."""
 
 from __future__ import annotations
 
@@ -31,9 +31,7 @@ def generate_pdf_file(
     chosen = engine.lower().strip()
 
     if chosen not in {
-        "auto",
-        "weasyprint",
-        "reportlab"
+        "auto", "weasyprint", "reportlab"
     }:
         raise ValueError(
             f"Unsupported PDF engine '{engine}'."
@@ -83,7 +81,7 @@ def _render_with_weasyprint(
 
 
 # ==========================================================
-# 3. PROFESSIONAL REPORTLAB GENERATOR
+# 3. REPORTLAB GENERATOR
 # ==========================================================
 
 def _render_with_reportlab(
@@ -94,10 +92,7 @@ def _render_with_reportlab(
 
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import (
-        ParagraphStyle,
-        getSampleStyleSheet
-    )
+    from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import mm
 
     from reportlab.platypus import (
@@ -142,10 +137,23 @@ def _render_with_reportlab(
 
     width = doc.width - 12
 
-    styles = getSampleStyleSheet()
+    story = []
 
     # ======================================================
-    # 6. TYPOGRAPHY
+    # 6. EXTRACT ALL MODULES
+    # ======================================================
+
+    # Flatten day-wise data into a single module list.
+    # Day headings and timetable slots are not displayed.
+
+    modules = [
+        module
+        for item in schedule.days
+        for module in item.day.modules
+    ]
+
+    # ======================================================
+    # 7. TYPOGRAPHY
     # ======================================================
 
     cover_label = ParagraphStyle(
@@ -201,7 +209,6 @@ def _render_with_reportlab(
 
     heading_style = ParagraphStyle(
         "ProfessionalHeading",
-        parent=styles["Heading2"],
         fontName="Helvetica-Bold",
         fontSize=17,
         leading=22,
@@ -213,7 +220,7 @@ def _render_with_reportlab(
 
     body_style = ParagraphStyle(
         "ProfessionalBody",
-        parent=styles["Normal"],
+        fontName="Helvetica",
         fontSize=10,
         leading=15,
         textColor=TEXT,
@@ -243,21 +250,6 @@ def _render_with_reportlab(
         fontSize=10,
         leading=15,
         textColor=NAVY
-    )
-
-    day_style = ParagraphStyle(
-        "DayHeading",
-        fontName="Helvetica-Bold",
-        fontSize=15,
-        leading=21,
-        textColor=WHITE
-    )
-
-    day_detail = ParagraphStyle(
-        "DayDetail",
-        fontSize=10,
-        leading=15,
-        textColor=LIGHT_BLUE
     )
 
     module_style = ParagraphStyle(
@@ -290,32 +282,28 @@ def _render_with_reportlab(
     table_header_style = ParagraphStyle(
         "TableHeader",
         fontName="Helvetica-Bold",
-        fontSize=8.5,
-        leading=12,
+        fontSize=9,
+        leading=13,
         textColor=WHITE
     )
 
-    table_body_style = ParagraphStyle(
-        "TableBody",
-        fontSize=8.5,
-        leading=12,
-        textColor=TEXT
-    )
-
-    story = []
-
     # ======================================================
-    # 7. HELPER FUNCTIONS
+    # 8. HELPER FUNCTIONS
     # ======================================================
 
     def safe(value):
+
         if value is None:
             return ""
 
         return escape(str(value))
 
     def paragraph(value, style=body_style):
-        return Paragraph(safe(value), style)
+
+        return Paragraph(
+            safe(value),
+            style
+        )
 
     def section_heading(title):
 
@@ -340,20 +328,20 @@ def _render_with_reportlab(
         ]
 
     # ======================================================
-    # 8. PROFESSIONAL COVER PAGE
+    # 9. PROFESSIONAL COVER PAGE
     # ======================================================
 
     story.append(Spacer(1, 24 * mm))
 
     story.append(
-        Paragraph(
+        paragraph(
             "PROFESSIONAL LEARNING SERIES",
             cover_label
         )
     )
 
     story.append(
-        Paragraph(
+        paragraph(
             "TRAINING SYLLABUS / COURSE GUIDE",
             cover_label
         )
@@ -412,7 +400,7 @@ def _render_with_reportlab(
 
     story.append(Spacer(1, 18 * mm))
 
-    # Dynamic training statistics
+    # Course statistics
 
     stats_data = [[
 
@@ -429,7 +417,7 @@ def _render_with_reportlab(
 
         [
             paragraph(
-                schedule.total_modules,
+                len(modules),
                 stat_value
             ),
             paragraph(
@@ -453,45 +441,25 @@ def _render_with_reportlab(
 
     stats_table = Table(
         stats_data,
-        colWidths=[
-            width / 3,
-            width / 3,
-            width / 3
-        ]
+        colWidths=[width / 3] * 3
     )
 
     stats_table.setStyle(
         TableStyle([
-            (
-                "BACKGROUND",
-                (0, 0), (-1, -1),
-                colors.HexColor("#203C5C")
-            ),
-            (
-                "VALIGN",
-                (0, 0), (-1, -1),
-                "TOP"
-            ),
-            (
-                "LEFTPADDING",
-                (0, 0), (-1, -1),
-                12
-            ),
-            (
-                "TOPPADDING",
-                (0, 0), (-1, -1),
-                15
-            ),
-            (
-                "BOTTOMPADDING",
-                (0, 0), (-1, -1),
-                15
-            ),
-            (
-                "LINEABOVE",
-                (0, 0), (-1, 0),
-                3, TEAL
-            )
+
+            ("BACKGROUND", (0, 0), (-1, -1),
+             colors.HexColor("#203C5C")),
+
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+
+            ("LEFTPADDING", (0, 0), (-1, -1), 12),
+
+            ("TOPPADDING", (0, 0), (-1, -1), 15),
+
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 15),
+
+            ("LINEABOVE", (0, 0), (-1, 0), 3, TEAL)
+
         ])
     )
 
@@ -500,10 +468,10 @@ def _render_with_reportlab(
     story.append(PageBreak())
 
     # ======================================================
-    # 9. COURSE PROFILE
+    # 10. COURSE OVERVIEW
     # ======================================================
 
-    section_heading("01 / Course Profile")
+    section_heading("01 / Course Overview")
 
     metadata = [
 
@@ -555,49 +523,28 @@ def _render_with_reportlab(
 
     meta_table = Table(
         metadata,
-        colWidths=[
-            width / 2,
-            width / 2
-        ]
+        colWidths=[width / 2] * 2
     )
 
     meta_table.setStyle(
         TableStyle([
-            (
-                "BACKGROUND",
-                (0, 0), (-1, -1),
-                LIGHT_GREY
-            ),
-            (
-                "GRID",
-                (0, 0), (-1, -1),
-                0.5, BORDER
-            ),
-            (
-                "VALIGN",
-                (0, 0), (-1, -1),
-                "TOP"
-            ),
-            (
-                "LEFTPADDING",
-                (0, 0), (-1, -1),
-                12
-            ),
-            (
-                "RIGHTPADDING",
-                (0, 0), (-1, -1),
-                12
-            ),
-            (
-                "TOPPADDING",
-                (0, 0), (-1, -1),
-                12
-            ),
-            (
-                "BOTTOMPADDING",
-                (0, 0), (-1, -1),
-                12
-            )
+
+            ("BACKGROUND", (0, 0), (-1, -1),
+             LIGHT_GREY),
+
+            ("GRID", (0, 0), (-1, -1),
+             0.5, BORDER),
+
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+
+            ("LEFTPADDING", (0, 0), (-1, -1), 12),
+
+            ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+
+            ("TOPPADDING", (0, 0), (-1, -1), 12),
+
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 12)
+
         ])
     )
 
@@ -606,7 +553,7 @@ def _render_with_reportlab(
     story.append(Spacer(1, 12))
 
     # ======================================================
-    # 10. EXECUTIVE SUMMARY
+    # 11. EXECUTIVE SUMMARY
     # ======================================================
 
     section_heading("02 / Executive Summary")
@@ -616,12 +563,12 @@ def _render_with_reportlab(
     )
 
     # ======================================================
-    # 11. LEARNING OBJECTIVES
+    # 12. LEARNING OBJECTIVES
     # ======================================================
 
-    if toc.learning_objectives:
+    section_heading("03 / Learning Objectives")
 
-        section_heading("03 / Learning Objectives")
+    if toc.learning_objectives:
 
         for obj in toc.learning_objectives:
 
@@ -632,472 +579,238 @@ def _render_with_reportlab(
                 )
             )
 
-    story.append(PageBreak())
-
-    # ======================================================
-    # 12. LEARNING ROADMAP
-    # ======================================================
-
-    section_heading("04 / Learning Roadmap")
-
-    for item in schedule.days:
-
-        day = item.day
-
-        roadmap_header = Table(
-            [[
-                paragraph(
-                    f"DAY {day.day_number} | "
-                    f"{day.day_title}",
-                    day_style
-                )
-            ]],
-            colWidths=[width]
-        )
-
-        roadmap_header.setStyle(
-            TableStyle([
-                (
-                    "BACKGROUND",
-                    (0, 0), (-1, -1),
-                    NAVY
-                ),
-                (
-                    "LEFTPADDING",
-                    (0, 0), (-1, -1),
-                    12
-                ),
-                (
-                    "TOPPADDING",
-                    (0, 0), (-1, -1),
-                    10
-                ),
-                (
-                    "BOTTOMPADDING",
-                    (0, 0), (-1, -1),
-                    10
-                )
-            ])
-        )
-
-        roadmap_rows = []
-
-        for module in day.modules:
-
-            roadmap_rows.append([
-
-                paragraph(
-                    module.module_code,
-                    meta_label
-                ),
-
-                [
-                    paragraph(
-                        module.title,
-                        module_style
-                    ),
-
-                    paragraph(
-                        f"{module.duration_minutes} min | "
-                        f"{module.delivery_format}",
-                        small_style
-                    )
-                ]
-
-            ])
-
-        story.append(
-            KeepTogether([
-                roadmap_header,
-                paragraph(
-                    item.instruction_formatted,
-                    small_style
-                )
-            ])
-        )
-
-        if roadmap_rows:
-
-            roadmap_table = Table(
-                roadmap_rows,
-                colWidths=[
-                    width * 0.20,
-                    width * 0.80
-                ]
-            )
-
-            roadmap_table.setStyle(
-                TableStyle([
-                    (
-                        "ROWBACKGROUNDS",
-                        (0, 0), (-1, -1),
-                        [LIGHT_GREY, WHITE]
-                    ),
-                    (
-                        "VALIGN",
-                        (0, 0), (-1, -1),
-                        "TOP"
-                    ),
-                    (
-                        "LINEBELOW",
-                        (0, 0), (-1, -1),
-                        0.5, BORDER
-                    ),
-                    (
-                        "TOPPADDING",
-                        (0, 0), (-1, -1),
-                        8
-                    ),
-                    (
-                        "BOTTOMPADDING",
-                        (0, 0), (-1, -1),
-                        8
-                    )
-                ])
-            )
-
-            story.append(roadmap_table)
-
-        story.append(Spacer(1, 15))
-
-    # ======================================================
-    # 13. DAY-WISE TRAINING SCHEDULE
-    # ======================================================
-
-    for day_sched in schedule.days:
-
-        story.append(PageBreak())
-
-        day = day_sched.day
-
-        section_heading(
-            f"05 / Detailed Schedule - Day {day.day_number}"
-        )
-
-        day_header = Table(
-            [[
-                [
-                    paragraph(
-                        day.day_title,
-                        day_style
-                    ),
-                    paragraph(
-                        f"{day_sched.resolved_date or ''} | "
-                        f"{day_sched.instruction_formatted} | "
-                        f"{len(day.modules)} modules",
-                        day_detail
-                    )
-                ]
-            ]],
-            colWidths=[width]
-        )
-
-        day_header.setStyle(
-            TableStyle([
-                (
-                    "BACKGROUND",
-                    (0, 0), (-1, -1),
-                    NAVY
-                ),
-                (
-                    "LINEBEFORE",
-                    (0, 0), (0, -1),
-                    5, TEAL
-                ),
-                (
-                    "LEFTPADDING",
-                    (0, 0), (-1, -1),
-                    14
-                ),
-                (
-                    "TOPPADDING",
-                    (0, 0), (-1, -1),
-                    12
-                ),
-                (
-                    "BOTTOMPADDING",
-                    (0, 0), (-1, -1),
-                    12
-                )
-            ])
-        )
-
-        story.append(day_header)
-
-        story.append(Spacer(1, 12))
-
-        # Schedule table headers
-
-        headers = [
-            "Time",
-            "Code",
-            "Session",
-            "Duration",
-            "Format"
-        ]
-
-        table_data = [[
-            paragraph(h, table_header_style)
-            for h in headers
-        ]]
-
-        break_rows = []
-
-        # Dynamic schedule rows
-
-        for index, slot in enumerate(
-            day_sched.slots,
-            start=1
-        ):
-
-            table_data.append([
-
-                paragraph(
-                    f"{slot.start_time} - "
-                    f"{slot.end_time}",
-                    table_body_style
-                ),
-
-                paragraph(
-                    slot.code or "-",
-                    table_body_style
-                ),
-
-                paragraph(
-                    slot.title,
-                    table_body_style
-                ),
-
-                paragraph(
-                    slot.duration_formatted,
-                    table_body_style
-                ),
-
-                paragraph(
-                    slot.delivery_format,
-                    table_body_style
-                )
-
-            ])
-
-            if getattr(slot, "is_break", False):
-                break_rows.append(index)
-
-        sched_table = Table(
-            table_data,
-            colWidths=[
-                width * 0.20,
-                width * 0.10,
-                width * 0.40,
-                width * 0.13,
-                width * 0.17
-            ],
-            repeatRows=1
-        )
-
-        schedule_commands = [
-
-            (
-                "BACKGROUND",
-                (0, 0), (-1, 0),
-                NAVY
-            ),
-
-            (
-                "ROWBACKGROUNDS",
-                (0, 1), (-1, -1),
-                [WHITE, LIGHT_GREY]
-            ),
-
-            (
-                "GRID",
-                (0, 0), (-1, -1),
-                0.4, BORDER
-            ),
-
-            (
-                "VALIGN",
-                (0, 0), (-1, -1),
-                "TOP"
-            ),
-
-            (
-                "TOPPADDING",
-                (0, 0), (-1, -1),
-                7
-            ),
-
-            (
-                "BOTTOMPADDING",
-                (0, 0), (-1, -1),
-                7
-            )
-
-        ]
-
-        # Highlight lunch and break sessions
-
-        for row_index in break_rows:
-
-            schedule_commands.append(
-                (
-                    "BACKGROUND",
-                    (0, row_index),
-                    (-1, row_index),
-                    colors.HexColor("#CCFBF1")
-                )
-            )
-
-        sched_table.setStyle(
-            TableStyle(schedule_commands)
-        )
-
-        story.append(sched_table)
-
-        story.append(Spacer(1, 14))
-
-        # ==================================================
-        # 14. DETAILED MODULE CARDS
-        # ==================================================
-
-        section_heading("Module Breakdown")
-
-        for module in day.modules:
-
-            module_header = Table(
-                [[
-                    [
-                        paragraph(
-                            f"{module.module_code} | "
-                            f"{module.title}",
-                            module_style
-                        ),
-
-                        paragraph(
-                            f"{module.delivery_format} | "
-                            f"{module.duration_minutes} minutes",
-                            small_style
-                        )
-                    ]
-                ]],
-                colWidths=[width]
-            )
-
-            module_header.setStyle(
-                TableStyle([
-                    (
-                        "BACKGROUND",
-                        (0, 0), (-1, -1),
-                        LIGHT_GREY
-                    ),
-                    (
-                        "LINEBEFORE",
-                        (0, 0), (0, -1),
-                        4, TEAL
-                    ),
-                    (
-                        "LEFTPADDING",
-                        (0, 0), (-1, -1),
-                        12
-                    ),
-                    (
-                        "TOPPADDING",
-                        (0, 0), (-1, -1),
-                        10
-                    ),
-                    (
-                        "BOTTOMPADDING",
-                        (0, 0), (-1, -1),
-                        10
-                    )
-                ])
-            )
-
-            introduction = [
-                module_header,
-                Spacer(1, 8)
-            ]
-
-            # Module description
-
-            if module.summary:
-
-                introduction.append(
-                    paragraph(module.summary)
-                )
-
-            if module.topics:
-
-                introduction.append(
-                    Paragraph(
-                        "<b>Topics Covered</b>",
-                        body_style
-                    )
-                )
-
-            story.append(
-                KeepTogether(introduction)
-            )
-
-            # Topics and subtopics
-
-            for topic in module.topics:
-
-                story.append(
-                    Paragraph(
-                        f"&bull; <b>{safe(topic.title)}</b>",
-                        bullet_style
-                    )
-                )
-
-                for sub in topic.subtopics:
-
-                    story.append(
-                        Paragraph(
-                            f"- {safe(sub)}",
-                            sub_bullet_style
-                        )
-                    )
-
-            story.append(Spacer(1, 14))
-
-    # ======================================================
-    # 15. EXISTING ASSESSMENT DESCRIPTION
-    # ======================================================
-
-    if toc.assessment_and_certification:
-
-        section_heading(
-            "06 / Assessment & Certification"
-        )
+    else:
 
         story.append(
             paragraph(
-                toc.assessment_and_certification
+                "Learning objectives are not specified."
             )
         )
 
     # ======================================================
-    # 16. TRAINER FACILITATION NOTES
+    # 13. MODULE-WISE TABLE OF CONTENTS
     # ======================================================
 
-    if toc.trainer_notes:
+    section_heading("04 / Table of Contents")
 
-        section_heading(
-            "07 / Trainer Facilitation Notes"
+    toc_rows = [[
+
+        paragraph(
+            "Module",
+            table_header_style
+        ),
+
+        paragraph(
+            "Module Title",
+            table_header_style
+        ),
+
+        paragraph(
+            "Duration",
+            table_header_style
         )
 
-        for note in toc.trainer_notes:
+    ]]
+
+    for index, module in enumerate(
+        modules,
+        start=1
+    ):
+
+        toc_rows.append([
+
+            paragraph(
+                module.module_code,
+                meta_label
+            ),
+
+            Paragraph(
+                f'<link href="#module-{index}" '
+                f'color="#142B49">'
+                f'{safe(module.title)}</link>',
+                body_style
+            ),
+
+            paragraph(
+                f"{module.duration_minutes} min",
+                small_style
+            )
+
+        ])
+
+    toc_table = Table(
+        toc_rows,
+        colWidths=[
+            width * 0.18,
+            width * 0.65,
+            width * 0.17
+        ],
+        repeatRows=1
+    )
+
+    toc_table.setStyle(
+        TableStyle([
+
+            ("BACKGROUND", (0, 0), (-1, 0),
+             NAVY),
+
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1),
+             [WHITE, LIGHT_GREY]),
+
+            ("GRID", (0, 0), (-1, -1),
+             0.4, BORDER),
+
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+
+            ("TOPPADDING", (0, 0), (-1, -1), 10),
+
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+
+            ("LEFTPADDING", (0, 0), (-1, -1), 10),
+
+            ("RIGHTPADDING", (0, 0), (-1, -1), 10)
+
+        ])
+    )
+
+    story.append(toc_table)
+
+    # ======================================================
+    # 14. DETAILED MODULE CONTENT
+    # ======================================================
+
+    story.append(PageBreak())
+
+    section_heading("05 / Detailed Course Content")
+
+    story.append(
+        paragraph(
+            "The following modules present the structured "
+            "learning content of the training program, "
+            "including module descriptions, key topics "
+            "and subtopics."
+        )
+    )
+
+    story.append(Spacer(1, 10))
+
+    for index, module in enumerate(
+        modules,
+        start=1
+    ):
+
+        # Module heading and clickable PDF destination
+
+        module_heading = Paragraph(
+            f'<a name="module-{index}"/>'
+            f'{safe(module.module_code)} | '
+            f'{safe(module.title)}',
+            module_style
+        )
+
+        module_header = Table(
+            [[
+                [
+                    module_heading,
+
+                    paragraph(
+                        f"{module.delivery_format} | "
+                        f"{module.duration_minutes} minutes",
+                        small_style
+                    )
+                ]
+            ]],
+            colWidths=[width]
+        )
+
+        module_header.setStyle(
+            TableStyle([
+
+                ("BACKGROUND", (0, 0), (-1, -1),
+                 LIGHT_GREY),
+
+                ("LINEBEFORE", (0, 0), (0, -1),
+                 4, TEAL),
+
+                ("LEFTPADDING", (0, 0), (-1, -1),
+                 12),
+
+                ("RIGHTPADDING", (0, 0), (-1, -1),
+                 12),
+
+                ("TOPPADDING", (0, 0), (-1, -1),
+                 10),
+
+                ("BOTTOMPADDING", (0, 0), (-1, -1),
+                 10)
+
+            ])
+        )
+
+        introduction = [
+            module_header,
+            Spacer(1, 8)
+        ]
+
+        # Module overview
+
+        if module.summary:
+
+            introduction.append(
+                Paragraph(
+                    "<b>Module Overview</b>",
+                    body_style
+                )
+            )
+
+            introduction.append(
+                paragraph(module.summary)
+            )
+
+        # Topics heading
+
+        if module.topics:
+
+            introduction.append(
+                Paragraph(
+                    "<b>Topics Covered</b>",
+                    body_style
+                )
+            )
+
+        story.append(
+            KeepTogether(introduction)
+        )
+
+        # Topics and subtopics
+
+        for topic in module.topics:
 
             story.append(
                 Paragraph(
-                    f"&bull; {safe(note)}",
+                    f"&bull; <b>{safe(topic.title)}</b>",
                     bullet_style
                 )
             )
 
+            for sub in topic.subtopics:
+
+                story.append(
+                    Paragraph(
+                        f"- {safe(sub)}",
+                        sub_bullet_style
+                    )
+                )
+
+        story.append(Spacer(1, 16))
+
+    # No day-wise timetable.
+    # No separate assessment section.
+    # No certification section.
+    # No trainer facilitation notes.
+
     # ======================================================
-    # 17. COVER PAGE BACKGROUND
+    # 15. COVER PAGE BACKGROUND
     # ======================================================
 
     def cover_background(canvas, doc):
@@ -1105,8 +818,6 @@ def _render_with_reportlab(
         canvas.saveState()
 
         page_width, page_height = A4
-
-        # Full navy background
 
         canvas.setFillColor(NAVY)
 
@@ -1119,8 +830,6 @@ def _render_with_reportlab(
             stroke=0
         )
 
-        # Teal top accent
-
         canvas.setFillColor(TEAL)
 
         canvas.rect(
@@ -1131,8 +840,6 @@ def _render_with_reportlab(
             fill=1,
             stroke=0
         )
-
-        # Bottom decorative accent
 
         canvas.setFillColor(
             colors.HexColor("#203C5C")
@@ -1149,10 +856,7 @@ def _render_with_reportlab(
 
         canvas.setFillColor(WHITE)
 
-        canvas.setFont(
-            "Helvetica",
-            9
-        )
+        canvas.setFont("Helvetica", 9)
 
         canvas.drawString(
             18 * mm,
@@ -1163,7 +867,7 @@ def _render_with_reportlab(
         canvas.restoreState()
 
     # ======================================================
-    # 18. HEADERS AND FOOTERS
+    # 16. HEADERS AND FOOTERS
     # ======================================================
 
     def page_header_footer(canvas, doc):
@@ -1171,8 +875,6 @@ def _render_with_reportlab(
         canvas.saveState()
 
         page_width, page_height = A4
-
-        # Top header
 
         canvas.setFillColor(NAVY)
 
@@ -1185,10 +887,7 @@ def _render_with_reportlab(
             stroke=0
         )
 
-        canvas.setFont(
-            "Helvetica-Bold",
-            8
-        )
+        canvas.setFont("Helvetica-Bold", 8)
 
         canvas.setFillColor(MUTED)
 
@@ -1197,8 +896,6 @@ def _render_with_reportlab(
             page_height - 12 * mm,
             "PROFESSIONAL TRAINING COURSE GUIDE"
         )
-
-        # Footer separator
 
         canvas.setStrokeColor(TEAL)
 
@@ -1211,12 +908,7 @@ def _render_with_reportlab(
             14 * mm
         )
 
-        # Footer text
-
-        canvas.setFont(
-            "Helvetica",
-            8
-        )
+        canvas.setFont("Helvetica", 8)
 
         canvas.setFillColor(MUTED)
 
@@ -1235,7 +927,7 @@ def _render_with_reportlab(
         canvas.restoreState()
 
     # ======================================================
-    # 19. BUILD FINAL PDF
+    # 17. BUILD FINAL PDF
     # ======================================================
 
     doc.build(

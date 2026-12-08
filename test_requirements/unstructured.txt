@@ -1,0 +1,14 @@
+We want to conduct a three-day training program on Python for Data Science from 15 December to 17 December 2026.
+
+The program is designed for beginners, engineering students and aspiring data analysts.
+
+Participants should have basic programming knowledge.
+
+The training should cover Python fundamentals, NumPy, Pandas, data cleaning, exploratory data analysis, Matplotlib and data visualization.
+
+The program should be delivered through instructor-led online sessions with practical exercises and real-world examples.
+
+Each day should include six hours of training.
+
+Do not include assessments, quizzes, certification or trainer notes.
+  

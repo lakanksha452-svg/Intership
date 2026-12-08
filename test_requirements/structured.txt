@@ -1,0 +1,22 @@
+
+Title: Python for Data Science
+Duration: 3 Days (6 hours/day)
+Date: 2026-12-15 to 2026-12-17
+For Whom: Engineering students and aspiring data analysts
+Level: Beginner
+Delivery Mode: Instructor-led online
+Prerequisites: Basic programming knowledge
+
+Topics:
+- Python fundamentals
+- NumPy
+- Pandas
+- Data cleaning
+- Exploratory data analysis
+- Matplotlib
+- Data visualization
+
+Special Instructions:
+Include practical exercises.
+Do not include assessments, quizzes or certification.
+  

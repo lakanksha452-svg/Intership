@@ -3,7 +3,9 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8" />
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0" />
 
@@ -14,6 +16,7 @@
     <style>
         {{ inline_css }}
     </style>
+
 </head>
 
 <body>
@@ -23,14 +26,21 @@
     <!-- Navigation -->
 
     <div class="screen-tools">
+
         <a href="#overview">Overview</a>
-        <a href="#roadmap">Roadmap</a>
-        <a href="#schedule">Schedule</a>
+
+        <a href="#objectives">Learning Objectives</a>
+
+        <a href="#contents">Table of Contents</a>
+
+        <a href="#modules">Modules</a>
 
         <button onclick="window.print()">
             Print / Save PDF
         </button>
+
     </div>
+
 
     <!-- Professional Cover Page -->
 
@@ -47,9 +57,11 @@
         <h1>{{ toc.course_title }}</h1>
 
         {% if toc.subtitle %}
+
         <p class="subtitle">
             {{ toc.subtitle }}
         </p>
+
         {% endif %}
 
         <div class="cover-rule"></div>
@@ -63,35 +75,50 @@
             {{ toc.metadata.date }}
         </p>
 
-        <!-- Dynamic Training Statistics -->
+
+        <!-- Course Statistics -->
 
         <div class="cover-stats">
 
             <div>
-                <strong>{{ schedule.total_days }}</strong>
-                Training days
+
+                <strong>
+                    {{ schedule.total_days }}
+                </strong>
+
+                Training Days
+
             </div>
 
             <div>
-                <strong>{{ schedule.total_modules }}</strong>
+
+                <strong>
+                    {{ schedule.total_modules }}
+                </strong>
+
                 Modules
+
             </div>
 
             <div>
+
                 <strong>
                     {{ schedule.total_instruction_formatted }}
                 </strong>
-                Instructional time
+
+                Instructional Time
+
             </div>
 
         </div>
 
     </header>
 
+
     <!-- Course Profile -->
 
     <h2 class="section-title" id="overview">
-        01 / Course profile
+        01 / Course Overview
     </h2>
 
     <section class="meta-grid"
@@ -100,16 +127,19 @@
         <div class="meta-row">
 
             <div class="meta-card">
+
                 <span class="meta-label">
-                    Duration
+                    Course Duration
                 </span>
 
                 <span class="meta-value">
                     {{ toc.metadata.duration }}
                 </span>
+
             </div>
 
             <div class="meta-card">
+
                 <span class="meta-label">
                     Training Date(s)
                 </span>
@@ -117,23 +147,28 @@
                 <span class="meta-value">
                     {{ toc.metadata.date }}
                 </span>
+
             </div>
 
         </div>
 
+
         <div class="meta-row">
 
             <div class="meta-card">
+
                 <span class="meta-label">
-                    Target Audience (For Whom)
+                    Target Audience
                 </span>
 
                 <span class="meta-value">
                     {{ toc.metadata.target_audience }}
                 </span>
+
             </div>
 
             <div class="meta-card">
+
                 <span class="meta-label">
                     Standard / Framework
                 </span>
@@ -141,25 +176,34 @@
                 <span class="meta-value">
                     {{ toc.metadata.standard }}
                 </span>
+
             </div>
 
         </div>
 
+
         <div class="meta-row">
 
             <div class="meta-card">
+
                 <span class="meta-label">
                     Skill Level &amp; Delivery Mode
                 </span>
 
                 <span class="meta-value">
+
                     {{ toc.metadata.level }}
+
                     &bull;
+
                     {{ toc.metadata.delivery_mode }}
+
                 </span>
+
             </div>
 
             <div class="meta-card">
+
                 <span class="meta-label">
                     Prerequisites
                 </span>
@@ -167,48 +211,22 @@
                 <span class="meta-value">
                     {{ toc.metadata.prerequisites }}
                 </span>
+
             </div>
 
         </div>
 
     </section>
 
-    <!-- Clickable Table of Contents -->
-
-    <nav class="contents"
-         aria-label="Course contents">
-
-        <h2>Course at a glance</h2>
-
-        <ol>
-
-            {% for item in schedule.days %}
-
-            <li>
-
-                <a href="#day-{{ loop.index }}">
-                    Day {{ item.day.day_number }} ·
-                    {{ item.day.day_title }}
-                </a>
-
-                <span>
-                    {{ item.instruction_formatted }}
-                </span>
-
-            </li>
-
-            {% endfor %}
-
-        </ol>
-
-    </nav>
 
     <!-- Executive Summary -->
+
+    {% if toc.executive_summary %}
 
     <section class="section">
 
         <h2 class="section-title">
-            Executive Summary
+            02 / Executive Summary
         </h2>
 
         <div class="summary-box">
@@ -221,204 +239,182 @@
 
     </section>
 
+    {% endif %}
+
+
     <!-- Learning Objectives -->
 
-    {% if toc.learning_objectives %}
-
-    <section class="section">
+    <section class="section" id="objectives">
 
         <h2 class="section-title">
-            Learning Objectives
+            03 / Learning Objectives
         </h2>
+
+        {% if toc.learning_objectives %}
 
         <ul class="objectives-list">
 
             {% for obj in toc.learning_objectives %}
 
-            <li>{{ obj }}</li>
+            <li>
+                {{ obj }}
+            </li>
 
             {% endfor %}
 
         </ul>
 
+        {% else %}
+
+        <p>Learning objectives are not specified.</p>
+
+        {% endif %}
+
     </section>
 
-    {% endif %}
 
-    <!-- Learning Roadmap -->
+    <!-- Module-wise Clickable Table of Contents -->
 
-    <section class="section roadmap" id="roadmap">
+    <nav class="contents"
+         id="contents"
+         aria-label="Course Contents">
 
         <h2 class="section-title">
-            02 / Learning roadmap
+            04 / Table of Contents
         </h2>
 
-        {% for item in schedule.days %}
+        <ol>
 
-        <div class="roadmap-day">
+            {% for item in schedule.days %}
 
-            <h3>
-                Day {{ item.day.day_number }} ·
-                {{ item.day.day_title }}
-            </h3>
+            {% set group_index = loop.index %}
 
             {% for module in item.day.modules %}
 
-            <div class="roadmap-step">
+            <li>
 
-                <span class="roadmap-code">
-                    {{ module.module_code }}
+                <a href="#module-{{ group_index }}-{{ loop.index }}">
+
+                    {{ module.module_code }} —
+
+                    {{ module.title }}
+
+                </a>
+
+                <span>
+                    {{ module.duration_minutes }} min
                 </span>
 
-                <div>
-
-                    <strong>
-                        {{ module.title }}
-                    </strong>
-
-                    <small>
-                        {{ module.duration_minutes }} min ·
-                        {{ module.delivery_format }}
-                    </small>
-
-                </div>
-
-            </div>
+            </li>
 
             {% endfor %}
 
-        </div>
+            {% endfor %}
 
-        {% endfor %}
+        </ol>
 
-    </section>
+    </nav>
 
-    <!-- Detailed Schedule -->
 
-    <section class="section" id="schedule">
+    <!-- Detailed Module Content -->
+
+    <section class="section" id="modules">
 
         <h2 class="section-title">
-            03 / Detailed Table of Contents &amp; Schedule
+            05 / Detailed Course Content
         </h2>
 
-        {% for day_sched in schedule.days %}
+        <div class="summary-box">
 
-        {% set day = day_sched.day %}
+            <p style="margin: 0;">
 
-        <div class="day-block"
-             id="day-{{ loop.index }}">
+                The following modules present the
+                structured learning content of the
+                training program, including module
+                descriptions, key topics and subtopics.
 
-            <!-- Day Header -->
+            </p>
 
-            <div class="day-header">
+        </div>
 
-                <h3>
-                    Day {{ day.day_number }}:
-                    {{ day.day_title }}
+
+        {% for item in schedule.days %}
+
+        {% set group_index = loop.index %}
+
+        {% for module in item.day.modules %}
+
+
+        <!-- Individual Module Card -->
+
+        <article class="module-card"
+                 id="module-{{ group_index }}-{{ loop.index }}">
+
+            <div class="module-top">
+
+                <h3 class="module-title">
+
+                    <span class="module-code">
+                        {{ module.module_code }}
+                    </span>
+
+                    {{ module.title }}
+
                 </h3>
 
-                <span class="day-meta">
 
-                    {% if day_sched.resolved_date %}
+                <!-- Module Information -->
 
-                    {{ day_sched.resolved_date }} &bull;
+                <div class="module-badges">
+
+                    {% if module.delivery_format %}
+
+                    <span class="badge badge-format">
+
+                        {{ module.delivery_format }}
+
+                    </span>
 
                     {% endif %}
 
-                    {{ day_sched.instruction_formatted }}
 
-                    ({{ day.modules | length }} modules)
+                    <span class="badge badge-time">
 
-                </span>
+                        {{ module.duration_minutes }} min
 
-            </div>
-
-            <!-- Schedule Table -->
-
-            <table class="schedule-table">
-
-                <thead>
-
-                    <tr>
-                        <th style="width: 19%;">Time</th>
-                        <th style="width: 12%;">Code</th>
-                        <th style="width: 47%;">Session</th>
-                        <th style="width: 12%;">Duration</th>
-                        <th style="width: 10%;">Format</th>
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    {% for slot in day_sched.slots %}
-
-                    <tr class="{% if slot.is_break %}break-row{% endif %}">
-
-                        <td>
-                            {{ slot.start_time }} –
-                            {{ slot.end_time }}
-                        </td>
-
-                        <td>{{ slot.code or "—" }}</td>
-
-                        <td>{{ slot.title }}</td>
-
-                        <td>{{ slot.duration_formatted }}</td>
-
-                        <td>{{ slot.delivery_format }}</td>
-
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
-            <!-- Detailed Module Cards -->
-
-            {% for module in day.modules %}
-
-            <article class="module-card">
-
-                <div class="module-top">
-
-                    <h4 class="module-title">
-
-                        <span class="module-code">
-                            {{ module.module_code }}
-                        </span>
-
-                        {{ module.title }}
-
-                    </h4>
-
-                    <div class="module-badges">
-
-                        <span class="badge badge-format">
-                            {{ module.delivery_format }}
-                        </span>
-
-                        <span class="badge badge-time">
-                            {{ module.duration_minutes }} min
-                        </span>
-
-                    </div>
+                    </span>
 
                 </div>
 
-                <!-- Module Description -->
+            </div>
 
-                {% if module.summary %}
+
+            <!-- Module Description -->
+
+            {% if module.summary %}
+
+            <div class="module-description">
+
+                <h4>Module Overview</h4>
 
                 <p class="module-summary">
+
                     {{ module.summary }}
+
                 </p>
 
-                {% endif %}
+            </div>
 
-                <!-- Topics and Subtopics -->
+            {% endif %}
+
+
+            <!-- Topics and Subtopics -->
+
+            {% if module.topics %}
+
+            <div class="module-topics">
+
+                <h4>Topics Covered</h4>
 
                 <ul class="topics-list">
 
@@ -426,7 +422,10 @@
 
                     <li>
 
-                        {{ topic.title }}
+                        <strong>
+                            {{ topic.title }}
+                        </strong>
+
 
                         {% if topic.subtopics %}
 
@@ -434,7 +433,9 @@
 
                             {% for sub in topic.subtopics %}
 
-                            <li>{{ sub }}</li>
+                            <li>
+                                {{ sub }}
+                            </li>
 
                             {% endfor %}
 
@@ -448,61 +449,18 @@
 
                 </ul>
 
-            </article>
+            </div>
 
-            {% endfor %}
+            {% endif %}
 
-        </div>
+        </article>
+
+        {% endfor %}
 
         {% endfor %}
 
     </section>
 
-    <!-- Existing Assessment Description -->
-
-    {% if toc.assessment_and_certification %}
-
-    <section class="section">
-
-        <h2 class="section-title">
-            Assessment &amp; Certification
-        </h2>
-
-        <div class="summary-box">
-
-            <p style="margin: 0;">
-                {{ toc.assessment_and_certification }}
-            </p>
-
-        </div>
-
-    </section>
-
-    {% endif %}
-
-    <!-- Trainer Notes -->
-
-    {% if toc.trainer_notes %}
-
-    <section class="section">
-
-        <h2 class="section-title">
-            Trainer Facilitation Notes
-        </h2>
-
-        <ul class="objectives-list">
-
-            {% for note in toc.trainer_notes %}
-
-            <li>{{ note }}</li>
-
-            {% endfor %}
-
-        </ul>
-
-    </section>
-
-    {% endif %}
 
     <!-- Footer -->
 

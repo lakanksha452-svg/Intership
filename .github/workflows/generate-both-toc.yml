@@ -1,0 +1,75 @@
+
+name: Structured and Unstructured TOC Generation
+
+on:
+  push:
+    branches:
+      - toc-unstructured-support
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-toc:
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+
+      matrix:
+        input_type:
+          - structured
+          - unstructured
+
+    env:
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-python.txt
+
+      - name: Verify API configuration
+        run: |
+          python -c "import os; assert os.getenv('LLM_API_KEY'), 'Missing LLM_API_KEY'; assert os.getenv('LLM_BASE_URL'), 'Missing LLM_BASE_URL'; assert os.getenv('LLM_MODEL'), 'Missing LLM_MODEL'; print('API configuration available')"
+
+      - name: Generate HTML and PDF
+        run: |
+          python -m src.main \
+            --input test_requirements/${{ matrix.input_type }}.txt \
+            --output-dir output \
+            --output-name ${{ matrix.input_type }}-live \
+            --pdf-engine reportlab
+
+      - name: Verify generated output
+        run: |
+          ls -lh output/
+          test -s output/${{ matrix.input_type }}-live.html
+          test -s output/${{ matrix.input_type }}-live.pdf
+
+      - name: Upload generated artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.input_type }}-toc
+          path: |
+            output/${{ matrix.input_type }}-live.html
+            output/${{ matrix.input_type }}-live.pdf
+          retention-days: 30
+          if-no-files-found: error

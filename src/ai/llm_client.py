@@ -213,101 +213,110 @@ def _infer_day_count(duration_text: str) -> int:
     return 1
 
 
+#
+
 def generate_mock_toc_json(requirements: TrainingRequirements) -> str:
-    """Create deterministic mock TOC JSON for offline testing without an API key."""
+
     num_days = _infer_day_count(requirements.duration)
     days_payload = []
 
     day_themes = [
-        "Foundations, Governance & Core Principles",
-        "Implementation, Controls & Operational Workflows",
-        "Validation, Audit Readiness & Capstone Practice",
+        "Foundations and Core Principles",
+        "Implementation and Operational Workflows",
+        "Practical Applications and Best Practices",
     ]
 
     for day_idx in range(1, num_days + 1):
-        theme = day_themes[(day_idx - 1) % len(day_themes)]
-        days_payload.append(
-            {
-                "day_number": day_idx,
-                "day_title": f"{theme}",
-                "date": "",
-                "modules": [
-                    {
-                        "module_code": f"M{day_idx}.1",
-                        "title": f"Core Concepts & {requirements.standard} Alignment",
-                        "duration_minutes": 90,
-                        "delivery_format": "Lecture",
-                        "summary": f"Introduces Day {day_idx} requirements tailored for {requirements.for_whom}.",
-                        "topics": [
-                            {
-                                "title": f"Scope & Key Requirements ({requirements.standard})",
-                                "subtopics": [
-                                    "Terminology, roles, and governance expectations",
-                                    "Mapping objectives to organizational context",
-                                ],
-                            },
-                            {
-                                "title": "Practical Baseline Review",
-                                "subtopics": [
-                                    "Common pitfalls and gap analysis patterns",
-                                    "Quick-check group discussion",
-                                ],
-                            },
-                        ],
-                    },
-                    {
-                        "module_code": f"M{day_idx}.2",
-                        "title": f"Applied Architecture & Guided Workshop (Part {day_idx})",
-                        "duration_minutes": 120,
-                        "delivery_format": "Workshop",
-                        "summary": "Hands-on collaborative session applying concepts to realistic workplace scenarios.",
-                        "topics": [
-                            {
-                                "title": "Scenario Design & Control Mapping",
-                                "subtopics": [
-                                    "Step-by-step implementation walkthrough",
-                                    "Evidence collection and documentation templates",
-                                ],
-                            },
-                            {
-                                "title": "Team Review & Debrief",
-                                "subtopics": [
-                                    "Peer evaluation against target criteria",
-                                    "Trainer feedback and remediation tips",
-                                ],
-                            },
-                        ],
-                    },
-                    {
-                        "module_code": f"M{day_idx}.3",
-                        "title": f"Assessment, Case Study & Day {day_idx} Wrap-Up",
-                        "duration_minutes": 90,
-                        "delivery_format": "Case Study" if day_idx < num_days else "Assessment",
-                        "summary": "Reinforces practical retention with a scenario walkthrough and knowledge check.",
-                        "topics": [
-                            {
-                                "title": "Applied Scenario Walkthrough",
-                                "subtopics": [
-                                    "Decision-making under real operational constraints",
-                                    "Actionable checklist for workplace rollout",
-                                ],
-                            },
-                            {
-                                "title": "Knowledge Check & Q&A",
-                                "subtopics": [
-                                    "Quiz review and key takeaways",
-                                    "Preparation notes for next session",
-                                ],
-                            },
-                        ],
-                    },
-                ],
-            }
-        )
+
+        theme = day_themes[
+            (day_idx - 1) % len(day_themes)
+        ]
+
+        days_payload.append({
+            "day_number": day_idx,
+            "day_title": theme,
+            "date": "",
+
+            "modules": [
+
+                {
+                    "module_code": f"M{day_idx}.1",
+                    "title": f"{theme} - {requirements.standard}",
+                    "duration_minutes": 150,
+                    "delivery_format": "Lecture",
+
+                    "summary": (
+                        f"Introduces {theme.lower()} "
+                        f"aligned with {requirements.standard}."
+                    ),
+
+                    "topics": [
+                        {
+                            "title": "Core Concepts",
+                            "subtopics": [
+                                "Fundamental principles",
+                                "Terminology and definitions",
+                                "Organizational requirements",
+                                "Industry best practices",
+                            ],
+                        },
+                        {
+                            "title": "Implementation Principles",
+                            "subtopics": [
+                                "Implementation methodology",
+                                "Governance and responsibilities",
+                                "Documentation requirements",
+                                "Operational challenges",
+                            ],
+                        },
+                    ],
+                },
+
+                {
+                    "module_code": f"M{day_idx}.2",
+                    "title": f"Practical Implementation Workshop - Part {day_idx}",
+                    "duration_minutes": 150,
+                    "delivery_format": "Workshop",
+
+                    "summary": (
+                        "Practical implementation of concepts "
+                        "using real-world workplace scenarios."
+                    ),
+
+                    "topics": [
+                        {
+                            "title": "Practical Applications",
+                            "subtopics": [
+                                "Real-world implementation scenarios",
+                                "Step-by-step implementation",
+                                "Control mapping and documentation",
+                                "Operational workflows",
+                            ],
+                        },
+                        {
+                            "title": "Implementation Best Practices",
+                            "subtopics": [
+                                "Process improvement",
+                                "Common implementation challenges",
+                                "Practical problem-solving",
+                                "Workplace implementation guidelines",
+                            ],
+                        },
+                    ],
+                },
+
+            ],
+        })
 
     payload = {
+
         "course_title": requirements.title,
-        "subtitle": f"Structured {requirements.duration} Curriculum Aligned to {requirements.standard}",
+
+        "subtitle": (
+            f"Professional Training Curriculum "
+            f"Aligned to {requirements.standard}"
+        ),
+
         "metadata": {
             "duration": requirements.duration,
             "date": requirements.date,
@@ -317,27 +326,331 @@ def generate_mock_toc_json(requirements: TrainingRequirements) -> str:
             "delivery_mode": requirements.delivery_mode,
             "prerequisites": requirements.prerequisites,
         },
+
         "executive_summary": (
-            f"This {requirements.duration} program equips {requirements.for_whom} with practical, "
-            f"job-ready capabilities aligned with {requirements.standard}. Through structured lectures, "
-            f"guided workshops, and scenario-based reviews, participants translate requirements into "
-            f"actionable workplace execution."
+            f"This {requirements.duration} program provides "
+            f"{requirements.for_whom} with professional "
+            f"knowledge aligned with {requirements.standard}. "
+            "The course focuses on theoretical concepts, "
+            "practical implementation and industry best practices."
         ),
+
         "learning_objectives": [
-            f"Interpret core requirements and principles of {requirements.standard}.",
-            f"Apply structured implementation practices tailored to {requirements.for_whom}.",
-            "Design verifiable artifacts, checklists, and operational controls for team adoption.",
-            "Evaluate readiness gaps and formulate practical remediation action plans.",
+            f"Understand the principles of {requirements.standard}.",
+            "Apply practical implementation techniques.",
+            "Develop professional documentation and workflows.",
+            "Understand operational best practices.",
+            "Develop practical problem-solving skills.",
         ],
+
         "days": days_payload,
-        "assessment_and_certification": (
-            "Participants complete daily knowledge checks and a final applied capstone review "
-            "to demonstrate practical mastery of course objectives."
-        ),
-        "trainer_notes": [
-            "Confirm participant pre-work and environment access 48 hours before Day 1.",
-            "Adapt workshop scenarios using examples from the participants' organization.",
-            "Reserve 15 minutes at the end of each day for open Q&A and action-item capture.",
-        ],
+
+        "assessment_and_certification": "",
+        "trainer_notes": [],
     }
+
     return json.dumps(payload, indent=2)
+
+
+def generate_mock_toc_json(
+    requirements: TrainingRequirements
+) -> str:
+
+    """Generate professional training content without
+    assessments, certification or trainer notes."""
+
+    num_days = _infer_day_count(requirements.duration)
+
+    days_payload = []
+
+    day_themes = [
+        "Foundations, Governance & Core Principles",
+        "Implementation, Controls & Operational Workflows",
+        "Operational Excellence & Practical Implementation",
+    ]
+
+    for day_idx in range(1, num_days + 1):
+
+        theme = day_themes[
+            (day_idx - 1) % len(day_themes)
+        ]
+
+        days_payload.append({
+
+            "day_number": day_idx,
+
+            "day_title": theme,
+
+            "date": "",
+
+            "modules": [
+
+                # =====================================
+                # MODULE 1: CORE CONCEPTS
+                # =====================================
+
+                {
+                    "module_code": f"M{day_idx}.1",
+
+                    "title": (
+                        f"Core Concepts & "
+                        f"{requirements.standard} Alignment"
+                    ),
+
+                    "duration_minutes": 90,
+
+                    "delivery_format": "Lecture",
+
+                    "summary": (
+                        f"Introduces essential concepts, "
+                        f"principles and implementation "
+                        f"requirements tailored for "
+                        f"{requirements.for_whom}."
+                    ),
+
+                    "topics": [
+
+                        {
+                            "title": (
+                                f"Scope & Key Requirements "
+                                f"({requirements.standard})"
+                            ),
+
+                            "subtopics": [
+
+                                "Terminology, roles and governance principles",
+
+                                "Mapping objectives to organizational context",
+
+                                "Understanding core implementation requirements",
+
+                                "Industry standards and best practices",
+
+                            ],
+                        },
+
+                        {
+                            "title": "Implementation Fundamentals",
+
+                            "subtopics": [
+
+                                "Common implementation challenges",
+
+                                "Organizational requirements",
+
+                                "Practical implementation approaches",
+
+                                "Documentation and operational planning",
+
+                            ],
+                        },
+
+                    ],
+                },
+
+                # =====================================
+                # MODULE 2: PRACTICAL WORKSHOP
+                # =====================================
+
+                {
+                    "module_code": f"M{day_idx}.2",
+
+                    "title": (
+                        f"Applied Architecture & Guided "
+                        f"Workshop (Part {day_idx})"
+                    ),
+
+                    "duration_minutes": 120,
+
+                    "delivery_format": "Workshop",
+
+                    "summary": (
+                        "Hands-on collaborative learning "
+                        "focused on applying concepts "
+                        "to realistic workplace scenarios."
+                    ),
+
+                    "topics": [
+
+                        {
+                            "title": (
+                                "Scenario Design & Control Mapping"
+                            ),
+
+                            "subtopics": [
+
+                                "Step-by-step implementation walkthrough",
+
+                                "Evidence collection and documentation",
+
+                                "Control design and implementation",
+
+                                "Practical workplace applications",
+
+                            ],
+                        },
+
+                        {
+                            "title": (
+                                "Operational Implementation"
+                            ),
+
+                            "subtopics": [
+
+                                "Workflow design and management",
+
+                                "Implementation best practices",
+
+                                "Managing operational challenges",
+
+                                "Documentation and process improvement",
+
+                            ],
+                        },
+
+                    ],
+                },
+
+            ],
+
+        })
+
+    # =============================================
+    # COURSE INFORMATION
+    # =============================================
+
+    payload = {
+
+        "course_title": requirements.title,
+
+        "subtitle": (
+            f"Professional Training Curriculum "
+            f"Aligned to {requirements.standard}"
+        ),
+
+        "metadata": {
+
+            "duration": requirements.duration,
+
+            "date": requirements.date,
+
+            "target_audience": requirements.for_whom,
+
+            "standard": requirements.standard,
+
+            "level": requirements.level,
+
+            "delivery_mode": requirements.delivery_mode,
+
+            "prerequisites": requirements.prerequisites,
+
+        },
+
+        # =========================================
+        # EXECUTIVE SUMMARY
+        # =========================================
+
+        "executive_summary": (
+
+            f"This {requirements.duration} training "
+            f"program provides {requirements.for_whom} "
+            f"with practical knowledge and professional "
+            f"skills aligned with {requirements.standard}. "
+
+            "The curriculum combines theoretical "
+            "concepts, structured learning modules, "
+            "guided workshops and practical "
+            "implementation techniques."
+
+        ),
+
+        # =========================================
+        # LEARNING OBJECTIVES
+        # =========================================
+
+        "learning_objectives": [
+
+            (
+                f"Understand the fundamental concepts "
+                f"and requirements of "
+                f"{requirements.standard}."
+            ),
+
+            (
+                "Apply structured implementation "
+                "practices in professional environments."
+            ),
+
+            (
+                "Develop practical documentation, "
+                "operational controls and workflows."
+            ),
+
+            (
+                "Understand industry best practices "
+                "and implementation strategies."
+            ),
+
+            (
+                "Develop practical problem-solving "
+                "and process improvement skills."
+            ),
+
+        ],
+
+        # =========================================
+        # MODULE CONTENT
+        # =========================================
+
+        "days": days_payload,
+
+        # Empty fields retained temporarily
+        # for compatibility with the existing parser.
+
+        "assessment_and_certification": "",
+
+        "trainer_notes": [],
+
+    }
+
+    return json.dumps(
+        payload,
+        indent=2
+    )
+
+    # payload = {
+    #     "course_title": requirements.title,
+    #     "subtitle": f"Structured {requirements.duration} Curriculum Aligned to {requirements.standard}",
+    #     "metadata": {
+    #         "duration": requirements.duration,
+    #         "date": requirements.date,
+    #         "target_audience": requirements.for_whom,
+    #         "standard": requirements.standard,
+    #         "level": requirements.level,
+    #         "delivery_mode": requirements.delivery_mode,
+    #         "prerequisites": requirements.prerequisites,
+    #     },
+    #     "executive_summary": (
+    #         f"This {requirements.duration} program equips {requirements.for_whom} with practical, "
+    #         f"job-ready capabilities aligned with {requirements.standard}. Through structured lectures, "
+    #         f"guided workshops, and scenario-based reviews, participants translate requirements into "
+    #         f"actionable workplace execution."
+    #     ),
+    #     "learning_objectives": [
+    #         f"Interpret core requirements and principles of {requirements.standard}.",
+    #         f"Apply structured implementation practices tailored to {requirements.for_whom}.",
+    #         "Design verifiable artifacts, checklists, and operational controls for team adoption.",
+    #         "Evaluate readiness gaps and formulate practical remediation action plans.",
+    #     ],
+    #     "days": days_payload,
+    #     "assessment_and_certification": (
+    #         "Participants complete daily knowledge checks and a final applied capstone review "
+    #         "to demonstrate practical mastery of course objectives."
+    #     ),
+    #     "trainer_notes": [
+    #         "Confirm participant pre-work and environment access 48 hours before Day 1.",
+    #         "Adapt workshop scenarios using examples from the participants' organization.",
+    #         "Reserve 15 minutes at the end of each day for open Q&A and action-item capture.",
+    #     ],
+    # }
+    # return json.dumps(payload, indent=2)

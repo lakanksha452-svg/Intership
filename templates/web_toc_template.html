@@ -1,0 +1,551 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{{ toc.course_title }} | Training Curriculum</title>
+
+    <style>
+        {{ inline_css | safe }}
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <nav class="navbar">
+
+        <a href="#home" class="brand">
+            <span class="brand-icon">T</span>
+            Training Curriculum
+        </a>
+
+        <div class="nav-links">
+            <a href="#overview">Overview</a>
+            <a href="#objectives">Objectives</a>
+            <a href="#contents">Learning Pathway</a>
+            <a href="#modules">Curriculum</a>
+        </div>
+
+    </nav>
+
+
+    <!-- Hero Section -->
+
+    <header class="hero" id="home">
+
+        <div class="hero-container">
+
+            <div class="hero-content">
+
+                <span class="eyebrow">
+                    PROFESSIONAL LEARNING PROGRAM
+                </span>
+
+                <h1>{{ toc.course_title }}</h1>
+
+                {% if toc.subtitle %}
+                <p class="hero-subtitle">
+                    {{ toc.subtitle }}
+                </p>
+                {% endif %}
+
+                <div class="hero-tags">
+                    <span>{{ toc.metadata.level }}</span>
+                    <span>{{ toc.metadata.delivery_mode }}</span>
+                </div>
+
+                <a href="#modules" class="primary-button">
+                    Explore Curriculum &#8594;
+                </a>
+
+            </div>
+
+            <div class="hero-visual">
+
+                <div class="visual-ring">
+
+                    <div class="visual-center">
+                        <span>LEARN</span>
+                        <strong>APPLY</strong>
+                        <span>IMPLEMENT</span>
+                    </div>
+
+                </div>
+
+                <p>Knowledge to practical implementation</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Training Statistics -->
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <strong>{{ schedule.total_days }}</strong>
+                <span>Training Days</span>
+            </div>
+
+            <div class="stat-card">
+                <strong>{{ schedule.total_modules }}</strong>
+                <span>Learning Modules</span>
+            </div>
+
+            <div class="stat-card">
+                <strong>
+                    {{ schedule.total_instruction_formatted }}
+                </strong>
+                <span>Instructional Time</span>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- Course Overview -->
+
+        <section class="section" id="overview">
+
+            <span class="section-label">
+                01 / PROGRAM OVERVIEW
+            </span>
+
+            <h2>About the Program</h2>
+
+            {% if toc.executive_summary %}
+            <p class="section-description">
+                {{ toc.executive_summary }}
+            </p>
+            {% endif %}
+
+            <div class="metadata-grid">
+
+                {% set metadata_items = [
+                    ("01", "Course Duration", toc.metadata.duration),
+                    ("02", "Training Dates", toc.metadata.date),
+                    ("03", "Target Audience", toc.metadata.target_audience),
+                    ("04", "Standard / Framework", toc.metadata.standard),
+                    ("05", "Skill Level", toc.metadata.level),
+                    ("06", "Delivery Mode", toc.metadata.delivery_mode),
+                    ("07", "Prerequisites", toc.metadata.prerequisites)
+                ] %}
+
+                {% for number, label, value in metadata_items %}
+
+                <div class="metadata-card">
+
+                    <span class="metadata-number">
+                        {{ number }}
+                    </span>
+
+                    <span class="metadata-label">
+                        {{ label }}
+                    </span>
+
+                    <strong>
+                        {{ value or "Not specified" }}
+                    </strong>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- Learning Objectives -->
+
+        <section class="section" id="objectives">
+
+            <span class="section-label">
+                02 / LEARNING OUTCOMES
+            </span>
+
+            <h2>What You Will Learn</h2>
+
+            <p class="section-description">
+                Key knowledge and practical capabilities
+                covered throughout the program.
+            </p>
+
+            <div class="objectives-grid">
+
+                {% for objective in toc.learning_objectives %}
+
+                <div class="objective-card">
+
+                    <span class="objective-icon">
+                        &#10003;
+                    </span>
+
+                    <p>{{ objective }}</p>
+
+                </div>
+
+                {% else %}
+
+                <p>Learning objectives are not specified.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- Module-wise Learning Pathway -->
+
+        <section class="section" id="contents">
+
+            <span class="section-label">
+                03 / LEARNING PATHWAY
+            </span>
+
+            <h2>Program Structure</h2>
+
+            <p class="section-description">
+                Explore the modules in their recommended
+                learning sequence.
+            </p>
+
+            <div class="pathway-grid">
+
+                {% for item in schedule.days %}
+
+                {% set group_index = loop.index %}
+
+                {% for module in item.day.modules %}
+
+                <a class="pathway-card"
+                   href="#module-{{ group_index }}-{{ loop.index }}"
+                   onclick="openModule(this)">
+
+                    <div class="pathway-top">
+
+                        <span class="module-number">
+                            {{ module.module_code }}
+                        </span>
+
+                        <span class="pathway-arrow">
+                            &#8599;
+                        </span>
+
+                    </div>
+
+                    <h3>{{ module.title }}</h3>
+
+                    <div class="pathway-meta">
+
+                        <span>
+                            {{ module.duration_minutes }} min
+                        </span>
+
+                        <span>
+                            {{ module.delivery_format }}
+                        </span>
+
+                    </div>
+
+                </a>
+
+                {% endfor %}
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- Detailed Curriculum -->
+
+        <section class="section" id="modules">
+
+            <span class="section-label">
+                04 / DETAILED CURRICULUM
+            </span>
+
+            <h2>Course Modules</h2>
+
+            <p class="section-description">
+                Explore individual modules, descriptions,
+                topics and subtopics.
+            </p>
+
+
+            <!-- Search and Controls -->
+
+            <div class="curriculum-toolbar">
+
+                <input
+                    type="search"
+                    id="moduleSearch"
+                    placeholder="Search modules or topics..."
+                    aria-label="Search modules or topics"
+                    oninput="searchModules()">
+
+                <div class="toolbar-buttons">
+
+                    <button type="button"
+                            onclick="toggleModules(true)">
+                        Expand All
+                    </button>
+
+                    <button type="button"
+                            onclick="toggleModules(false)">
+                        Collapse All
+                    </button>
+
+                </div>
+
+            </div>
+
+            <p id="searchStatus"
+               class="search-status"
+               aria-live="polite">
+            </p>
+
+
+            <!-- Expandable Modules -->
+
+            {% for item in schedule.days %}
+
+            {% set group_index = loop.index %}
+
+            {% for module in item.day.modules %}
+
+            <details class="module-card"
+                     id="module-{{ group_index }}-{{ loop.index }}">
+
+                <summary class="module-header">
+
+                    <span class="module-code">
+                        {{ module.module_code }}
+                    </span>
+
+                    <div class="module-heading">
+
+                        <h3>{{ module.title }}</h3>
+
+                        <div class="module-meta">
+
+                            <span>
+                                {{ module.duration_minutes }} min
+                            </span>
+
+                            {% if module.delivery_format %}
+
+                            <span>
+                                {{ module.delivery_format }}
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    <span class="expand-icon"
+                          aria-hidden="true">+</span>
+
+                </summary>
+
+
+                <div class="module-body">
+
+                    {% if module.summary %}
+
+                    <div class="module-overview">
+
+                        <h4>Module Overview</h4>
+
+                        <p>{{ module.summary }}</p>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    {% if module.topics %}
+
+                    <h4 class="topics-heading">
+                        Topics Covered
+                    </h4>
+
+                    <div class="topics-grid">
+
+                        {% for topic in module.topics %}
+
+                        <div class="topic-card">
+
+                            <span class="topic-number">
+                                {{ "%02d" | format(loop.index) }}
+                            </span>
+
+                            <h4>{{ topic.title }}</h4>
+
+                            {% if topic.subtopics %}
+
+                            <ul>
+
+                                {% for subtopic in topic.subtopics %}
+
+                                <li>{{ subtopic }}</li>
+
+                                {% endfor %}
+
+                            </ul>
+
+                            {% endif %}
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </details>
+
+            {% endfor %}
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer class="footer">
+
+        <div class="footer-content">
+
+            <div>
+                <strong>Professional Training Curriculum</strong>
+                <p>{{ toc.course_title }}</p>
+            </div>
+
+            <div>
+                <p>Generated on {{ generated_at }}</p>
+                <a href="#home">Back to top &#8593;</a>
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- Interactive JavaScript -->
+
+    <script>
+
+        function toggleModules(openState) {
+
+            document.querySelectorAll(".module-card")
+                .forEach(function(module) {
+
+                    if (!module.hidden) {
+                        module.open = openState;
+                    }
+
+                });
+
+        }
+
+
+        function searchModules() {
+
+            const query = document
+                .getElementById("moduleSearch")
+                .value
+                .trim()
+                .toLowerCase();
+
+            const modules =
+                document.querySelectorAll(".module-card");
+
+            let visibleCount = 0;
+
+            modules.forEach(function(module) {
+
+                const content =
+                    module.textContent.toLowerCase();
+
+                const matches = content.includes(query);
+
+                module.hidden = !matches;
+
+                if (matches) {
+
+                    visibleCount++;
+
+                    if (query) {
+                        module.open = true;
+                    }
+
+                }
+
+            });
+
+            document.getElementById("searchStatus")
+                .textContent = query
+                    ? visibleCount + " matching module(s)"
+                    : "";
+
+        }
+
+
+        function openModule(link) {
+
+            const target = document.getElementById(
+                link.hash.substring(1)
+            );
+
+            if (target) {
+
+                document.getElementById("moduleSearch")
+                    .value = "";
+
+                searchModules();
+
+                target.open = true;
+
+            }
+
+        }
+
+
+        function openHashModule() {
+
+            const target = document.getElementById(
+                window.location.hash.substring(1)
+            );
+
+            if (target && target.tagName === "DETAILS") {
+                target.open = true;
+            }
+
+        }
+
+        window.addEventListener("hashchange", openHashModule);
+        window.addEventListener("DOMContentLoaded", openHashModule);
+
+    </script>
+
+</body>
+</html>
